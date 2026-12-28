@@ -1,18 +1,20 @@
 {
   "name": "rooftop",
   "version": "1.0.0",
-  "description": "My Remotion video",
+  "description": "Frame-driven comic animation rig and rooftop scene",
+  "type": "module",
   "repository": {},
   "license": "UNLICENSED",
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": "^22.13.0 || >=24"
   },
   "private": true,
   "dependencies": {
     "@remotion/cli": "4.0.552",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.552"
+    "remotion": "4.0.552",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.552",
@@ -26,7 +28,9 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "check": "npm run lint && npm test"
   },
   "allowScripts": {
     "esbuild": false
