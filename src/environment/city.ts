@@ -2,6 +2,7 @@ import { box, ink, local, oval, path, type Pen } from "../core/ink.ts";
 import { mod, point, tau } from "../core/math.ts";
 import { track, type Motion } from "../motion/runner.ts";
 import { wind } from "./wind.ts";
+type CityMotion = Pick<Motion, "time" | "scroll" | "cameraY">;
 
 const skies = {
   Sunset: {
@@ -64,7 +65,7 @@ function cumulus(c: Pen, p: Light) {
     p.cloud,
   );
 }
-function sky(c: Pen, p: Light, m: Motion, breeze: number) {
+function sky(c: Pen, p: Light, m: CityMotion, breeze: number) {
   const g = c.createLinearGradient(0, 0, 0, 414);
   g.addColorStop(0, p.zenith);
   g.addColorStop(1, p.horizon);
@@ -159,6 +160,11 @@ function district(c: Pen, p: Light, layer: number, seed: number) {
   }
 }
 
+function layerSpeed(depth: number, loopDistance?: number) {
+  return loopDistance
+    ? (Math.round((loopDistance * depth) / 1600) * 1600) / loopDistance
+    : depth;
+}
 // Tile only the static architecture. Each depth travels a whole number of tiles per loop.
 export function buildCity(light: Sky, seed: number) {
   const p = skies[light];
@@ -169,20 +175,29 @@ export function buildCity(light: Sky, seed: number) {
     district(tile.getContext("2d")!, p, layer, seed);
     return tile;
   });
-  return (c: Pen, m: Motion, breeze: number) => {
+  return (c: Pen, m: CityMotion, breeze: number, loopDistance?: number) => {
     sky(c, p, m, breeze);
     tiles.forEach((tile, i) => {
-      const left = -mod(m.scroll * [0.25, 0.5, 0.75][i], 1600);
+      const depth = [0.25, 0.5, 0.75][i];
+      const factor = layerSpeed(depth, loopDistance);
+      const left = -mod(m.scroll * factor, 1600);
       const y = m.cameraY * [0.21, 0.38, 0.62][i];
       for (let x = left; x < 1280; x += 1600)
         c.drawImage(tile, Math.floor(x), y);
-      if (i === 1) wires(c, p, m, breeze);
+      if (i === 1) wires(c, p, m, breeze, loopDistance);
     });
   };
 }
 
-function wires(c: Pen, p: Light, m: Motion, breeze: number) {
-  const start = mod(1156 - 0.75 * m.scroll, 1600);
+function wires(
+  c: Pen,
+  p: Light,
+  m: CityMotion,
+  breeze: number,
+  loopDistance?: number,
+) {
+  const speed = layerSpeed(0.75, loopDistance);
+  const start = mod(1156 - speed * m.scroll, 1600);
   const y = 121 + m.cameraY * 0.58;
   for (let i = -1; i <= 1; i++) {
     const x = start + 1600 * i;
@@ -219,7 +234,7 @@ function wires(c: Pen, p: Light, m: Motion, breeze: number) {
   }
 }
 
-export function roof(c: Pen, m: Motion, hasGap: boolean, light: Sky) {
+export function roof(c: Pen, m: CityMotion, hasGap: boolean, light: Sky) {
   const p = skies[light];
   const edge = track.x + (track.takeoff - m.time) * track.speed + 118;
   const next = track.x + (track.landing - m.time) * track.speed - 118;

@@ -2,6 +2,19 @@
 
 Remotion + TypeScript + Canvas 2D + WebGL2. Nhân vật, bối cảnh, chuyển động và hiệu ứng in được tạo bằng mã nguồn. Cảnh mẫu chạy 8 giây ở 30 fps, 1920 × 1080. Không cần tải tài nguyên khi phát.
 
+## Bộ ba nhân vật
+
+Sau khi chạy `npm run dev`, mở [Heroes](http://localhost:3000/Heroes) để so sánh ba nhân vật hoặc xem riêng [Vanguard](http://localhost:3000/Vanguard), [Tempest](http://localhost:3000/Tempest), [Sovereign](http://localhost:3000/Sovereign). Nhấn Space để phát. Mỗi bản thử dài 12 giây ở 30 fps.
+
+Trong bảng Props, chọn `view` để đổi nhân vật. Chọn `action` để lặp một động tác (`Idle`, `Run`, `Jump`, `Attack`) hoặc phát cả chuỗi (`Showcase`). Ở chế độ Showcase, thử các frame 0, 80, 147 và 211 để xem tư thế đứng, chạy, nhảy và ra đòn. Đòn thứ hai bắt đầu ở giây 9.
+
+- `expression` điều khiển biểu cảm. `Auto` đổi theo động tác.
+- `showBones` hiện các khớp. `effects` bật vệt chém, tia năng lượng, bụi và rung khi ra đòn.
+- `print` điều chỉnh độ đậm của lớp chấm in. `titles` ẩn hoặc hiện tên và động tác.
+- Chọn một nhân vật và đặt `background` thành `Transparent` để ghép cảnh. Chế độ này giữ khung máy cố định, bỏ nền, tiêu đề và shader toàn màn hình.
+
+Trong `src/heroes/`, hàm `perform(hero, action, seconds)` trong `motion.ts` trả về tư thế IK và các tham số diễn hoạt. Hàm `drawActor` trong `Stage.tsx` vẽ nhân vật quanh gốc tọa độ ở mặt đất. Khi dùng lại trong một cảnh khác, đặt vị trí nhân vật bằng phép dịch canvas trước khi gọi hàm. Các khớp, trang phục và vũ khí được tính bằng code theo frame, không phải từng layer kéo thả trong Studio.
+
 ## Chạy dự án
 
 Dùng Node 22.13+ dòng 22 hoặc Node 24 trở lên. Ở thư mục gốc, chạy `npm ci` khi cài mới rồi `npm run dev`. Mở địa chỉ Studio ghi trên terminal. Dùng phím Space để phát hoặc dừng, kéo timeline để kiểm tra từng khung.
