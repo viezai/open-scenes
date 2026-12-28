@@ -6,7 +6,13 @@ export type Dimensions = {
   armScale: number;
   headScale: number;
 };
-export type SideTarget = { wrist: Point; ankle: Point; footAngle: number };
+export type SideTarget = {
+  wrist: Point;
+  ankle: Point;
+  footAngle: number;
+  elbow?: 1 | -1;
+  knee?: 1 | -1;
+};
 export type Pose = {
   hip: Point;
   lean: number;
@@ -38,8 +44,14 @@ export function buildRig(size: Dimensions) {
       const socket = add(shoulder, point(depth, 0));
       const ball = add(hip, point(depth * 0.45, 0));
       return {
-        leg: solveLimb(ball, add(hip, control.ankle), leg),
-        arm: solveLimb(socket, add(socket, control.wrist), arm),
+        leg: solveLimb(ball, add(hip, control.ankle), {
+          ...leg,
+          bend: control.knee ?? leg.bend,
+        }),
+        arm: solveLimb(socket, add(socket, control.wrist), {
+          ...arm,
+          bend: control.elbow ?? arm.bend,
+        }),
         roll: control.footAngle,
       };
     };

@@ -1,9 +1,20 @@
-import { ink, oval, paper, path, type Pen } from "../core/ink.ts";
+import { ink, oval, paper, path, type Brush } from "../core/ink.ts";
 
 const fur = "#ff9728",
   russet = "#df4c24",
   glow = "#ffdb57";
-export function drawHead(c: Pen, blink: number) {
+export type Expression =
+  | "smirk"
+  | "wink"
+  | "grit"
+  | "shades"
+  | "laugh"
+  | "focus";
+export function drawHead(
+  c: Brush,
+  blink: number,
+  expression: Expression = "smirk",
+) {
   // Far ear, cheek tufts, muzzle and an uneven near ear.
   path(c, "M0 -62L65 -114Q76 -115 63 -35Z", russet, 7);
   path(c, "M27 -67L57 -99L51 -56Z", ink);
@@ -25,7 +36,7 @@ export function drawHead(c: Pen, blink: number) {
   );
   path(c, "M-18 -38Q21 -40 36 -24C30 22 16 29 -6 24Q-32 19 -22 -21Z", paper, 5);
   path(c, "M52 -30Q65 -44 70 -30L81 -1Q83 13 62 15Q52 6 52 -30Z", paper, 4);
-  if (blink < 0.55) {
+  if (blink < 0.55 && expression !== "laugh") {
     oval(c, 18, -3, 10, 22, ink);
     oval(c, 71, -7, 7, 16, ink);
     oval(c, 21, -11, 4, 5, "white");
@@ -38,15 +49,49 @@ export function drawHead(c: Pen, blink: number) {
     );
     path(c, "M-18 2L28 7M59 1L76 -4", null, 6);
   }
-  path(
-    c,
-    "M-34 -33Q-7 -30 39 -19L31 -32L-29 -44ZM48 -22L65 -40L72 -39L51 -13Z",
-    ink,
-  );
+  if (expression === "wink" || expression === "laugh") {
+    path(c, "M-32 -37L40 -30L37 14Q17 27 -21 31L-34 23Z", fur);
+    path(c, "M-20 8Q-4 -11 24 3M-14 15L21 5M-29 -26Q-11 -41 13 -29", null, 6);
+    if (expression === "laugh") {
+      path(c, "M49 -42L70 -39L82 4L64 12L51 11Z", fur);
+      path(c, "M55 2Q66 -13 75 -5", null, 6);
+    }
+  } else if (expression === "shades") {
+    path(
+      c,
+      "M-53 -29L39 -27L56 -32L83 -40L88 -25L83 -21Q86 8 70 13Q55 14 47 -9L38 -9Q32 26 0 26Q-26 25 -32 -10L-53 -18Z",
+      ink,
+      4,
+    );
+    path(
+      c,
+      "M-25 -18L5 -17L-15 6ZM-7 12L14 -16L24 -16L3 15ZM57 -22L75 -27L61 -6Z",
+      "#27bace",
+    );
+  } else {
+    path(
+      c,
+      expression === "grit" || expression === "focus"
+        ? "M-37 -34L39 -9L33 -24L-24 -43ZM47 -12L68 -42L74 -37L53 -5Z"
+        : "M-34 -33Q-7 -30 39 -19L31 -32L-29 -44ZM48 -22L65 -40L72 -39L51 -13Z",
+      ink,
+    );
+  }
   path(c, "M79 4Q116 -7 105 13L92 24Q78 18 79 4Z", ink, 3);
   oval(c, 95, 7, 6, 2.6, paper);
-  path(c, "M24 34Q53 45 81 29Q47 67 24 34Z", ink, 4);
-  path(c, "M37 40L64 38Q46 48 37 40Z", paper);
+  if (expression === "grit") {
+    path(c, "M19 31Q39 43 80 27Q60 61 30 52Z", paper, 5);
+    path(c, "M24 41Q45 49 74 35M42 38L46 52M58 36L60 46", null, 2.6);
+  } else if (expression === "wink" || expression === "laugh") {
+    path(c, "M16 30Q42 41 79 28Q62 59 41 59Q25 57 16 30Z", ink, 4);
+    path(c, "M29 36L41 38L36 46Z", paper);
+    path(c, "M31 52Q41 42 58 49Q40 62 31 52Z", "#fa3437");
+  } else if (expression === "focus") {
+    path(c, "M26 42Q47 36 70 38", null, 5);
+  } else {
+    path(c, "M24 34Q53 45 81 29Q47 67 24 34Z", ink, 4);
+    path(c, "M37 40L64 38Q46 48 37 40Z", paper);
+  }
   path(c, "M20 39L23 32L32 32M-2 26L-1 28M-12 27L-11 29M-5 35L-4 36", null, 3);
   path(
     c,

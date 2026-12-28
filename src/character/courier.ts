@@ -1,10 +1,28 @@
 import { add, angle, blend, point, tau, type Point } from "../core/math.ts";
-import { ink, local, oval, paper, path, trace, type Pen } from "../core/ink.ts";
+import {
+  ink,
+  local,
+  oval,
+  paper,
+  path,
+  trace,
+  type Brush as Pen,
+} from "../core/ink.ts";
 import { wind } from "../environment/wind.ts";
 import type { Motion } from "../motion/runner.ts";
 import type { Skeleton } from "../rig/builder.ts";
 import type { Chain } from "../rig/solver.ts";
-import { drawHead } from "./head.ts";
+import { drawHead, type Expression } from "./head.ts";
+
+export type Styling = {
+  expression?: Expression;
+  accessories?: (c: Pen, r: Skeleton) => void;
+  nearHand?: (c: Pen, angle: number) => void;
+  farHand?: (c: Pen, angle: number) => void;
+  nearShoeScale?: number;
+  farShoeScale?: number;
+  armOnTop?: boolean;
+};
 
 const blue = "#2267d9",
   dark = "#28346b",
@@ -43,7 +61,13 @@ function fist(c: Pen, far: boolean) {
     4,
   );
 }
-function limb(c: Pen, b: Chain, arm: boolean, far: boolean) {
+function limb(
+  c: Pen,
+  b: Chain,
+  arm: boolean,
+  far: boolean,
+  hand?: Styling["nearHand"],
+) {
   const { base, joint, tip } = b,
     pts = [base, joint, tip];
   const width = arm ? 44 : 48;
@@ -60,7 +84,8 @@ function limb(c: Pen, b: Chain, arm: boolean, far: boolean) {
   if (arm) {
     local(c, tip, angle(joint, tip), () => {
       path(c, "M-29 -23L-10 -25L-10 24L-29 21Z", gold, 5);
-      fist(c, far);
+      if (hand) hand(c, angle(joint, tip));
+      else fist(c, far);
     });
   } else {
     local(c, tip, angle(joint, tip), () => {
@@ -121,15 +146,24 @@ function scarf(c: Pen, anchor: Point, m: Motion, breeze: number) {
   }
 }
 
-export function drawCourier(c: Pen, r: Skeleton, m: Motion, breeze: number) {
+export function drawCourier(
+  c: Pen,
+  r: Skeleton,
+  m: Motion,
+  breeze: number,
+  style: Styling = {},
+) {
   const { far, near, hip, neck, head } = r;
-  tail(c, hip, m.time, breeze);
-  scarf(c, neck, m, breeze);
+  if (style.accessories) style.accessories(c, r);
+  else {
+    tail(c, hip, m.time, breeze);
+    scarf(c, neck, m, breeze);
+  }
   limb(c, far.leg, false, true);
-  local(c, far.leg.tip, far.roll, () => shoe(c, true));
-  limb(c, far.arm, true, true);
+  local(c, far.leg.tip, far.roll, () => shoe(c, true), style.farShoeScale);
+  limb(c, far.arm, true, true, style.farHand);
   limb(c, near.leg, false, false);
-  local(c, near.leg.tip, near.roll, () => shoe(c, false));
+  local(c, near.leg.tip, near.roll, () => shoe(c, false), style.nearShoeScale);
   local(c, hip, r.lean, () => {
     path(
       c,
@@ -160,12 +194,19 @@ export function drawCourier(c: Pen, r: Skeleton, m: Motion, breeze: number) {
       },
     );
   });
-  limb(c, near.arm, true, false);
+  if (!style.armOnTop) limb(c, near.arm, true, false, style.nearHand);
   local(c, neck, r.lean * 0.5, () => {
     path(c, "M-52 -15Q-16 -6 42 -18L57 5Q29 29 -39 26Q-63 17 -52 -15Z", red, 7);
     path(c, "M-49 11Q-17 19 21 9L-20 22L-39 20Z", wine);
     oval(c, -45, 4, 18, 22, red, 5);
   });
   const blink = Math.pow(Math.max(0, Math.cos((m.time - 1.25) * Math.PI)), 85);
-  local(c, head, r.nod, () => drawHead(c, blink), r.headScale);
+  local(
+    c,
+    head,
+    r.nod,
+    () => drawHead(c, blink, style.expression),
+    r.headScale,
+  );
+  if (style.armOnTop) limb(c, near.arm, true, false, style.nearHand);
 }

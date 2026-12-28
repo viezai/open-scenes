@@ -2,13 +2,19 @@ import { tau, type Point } from "./math.ts";
 export const ink = "#171629",
   paper = "#fff5d9";
 export type Pen = CanvasRenderingContext2D;
+export type VectorPen = {
+  shape(d: string, fill: string | null, width: number, line: string): void;
+  group(p: Point, angle: number, scale: number, draw: () => void): void;
+};
+export type Brush = Pen | VectorPen;
 export function path(
-  c: Pen,
+  c: Brush,
   d: string,
   fill: string | null = null,
   width = 0,
   line = ink,
 ) {
+  if ("shape" in c) return c.shape(d, fill, width, line);
   const p = new Path2D(d);
   if (fill) {
     c.fillStyle = fill;
@@ -21,7 +27,7 @@ export function path(
   }
 }
 export function oval(
-  c: Pen,
+  c: Brush,
   x: number,
   y: number,
   rx: number,
@@ -30,6 +36,13 @@ export function oval(
   width = 0,
   stroke = ink,
 ) {
+  if ("shape" in c)
+    return c.shape(
+      `M${x - rx} ${y}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0Z`,
+      color,
+      width,
+      stroke,
+    );
   c.beginPath();
   c.ellipse(x, y, rx, ry, 0, 0, tau);
   c.fillStyle = color;
@@ -51,7 +64,14 @@ export function box(
   c.fillStyle = color;
   c.fillRect(x, y, w, h);
 }
-export function trace(c: Pen, points: Point[], color: string, width: number) {
+export function trace(c: Brush, points: Point[], color: string, width: number) {
+  if ("shape" in c)
+    return c.shape(
+      points.map(({ x, y }, i) => (i ? "L" : "M") + x + " " + y).join(""),
+      null,
+      width,
+      color,
+    );
   c.beginPath();
   points.forEach(({ x, y }, i) => (i === 0 ? c.moveTo(x, y) : c.lineTo(x, y)));
   c.strokeStyle = color;
@@ -59,12 +79,13 @@ export function trace(c: Pen, points: Point[], color: string, width: number) {
   c.stroke();
 }
 export function local(
-  c: Pen,
+  c: Brush,
   p: Point,
   angle: number,
   draw: () => void,
   scale = 1,
 ) {
+  if ("group" in c) return c.group(p, angle, scale, draw);
   c.save();
   c.translate(p.x, p.y);
   c.rotate(angle);

@@ -1,7 +1,7 @@
-import { ink, paper, trace, oval, type Pen } from "../core/ink.ts";
+import { ink, paper, trace, oval, type Brush } from "../core/ink.ts";
 import type { Skeleton } from "./builder.ts";
 
-export function drawBones(c: Pen, rig: Skeleton) {
+export function drawBones(c: Brush, rig: Skeleton) {
   const { near, far, hip, shoulder, neck, head } = rig;
   const chains = [
     [hip, shoulder, neck, head],
