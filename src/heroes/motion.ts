@@ -73,11 +73,17 @@ function stride(p: number) {
   return a.slice(1).map((v, j) => mix(v, b[j + 1], r));
 }
 
-export function perform(hero: Hero, action: Action, seconds: number) {
+export type MotionProfile = (typeof profiles)[Hero];
+export function perform(
+  hero: Hero,
+  action: Action,
+  seconds: number,
+  overrides?: Partial<MotionProfile> & { idleHeight?: number },
+) {
   const v = hero === "Vanguard",
     t = hero === "Tempest",
     s = hero === "Sovereign";
-  const spec = profiles[hero];
+  const spec = overrides ? { ...profiles[hero], ...overrides } : profiles[hero];
   const time = mod(seconds, 12),
     beat = time * tau;
   const demo = action === "Showcase";
@@ -124,7 +130,11 @@ export function perform(hero: Hero, action: Action, seconds: number) {
     charge * 0.19;
   const gait = (1 - Math.cos((phase - 0.125) * tau * 2)) * 0.5;
   const height =
-    mix((v ? 172 : t ? 177 : 182) + breath * 2.4, 132 + gait * 24, run) -
+    mix(
+      (overrides?.idleHeight ?? (v ? 172 : t ? 177 : 182)) + breath * 2.4,
+      132 + gait * 24,
+      run,
+    ) -
     compress * 44 -
     (v ? 22 : t ? 17 : 9) * hit -
     12 * charge;

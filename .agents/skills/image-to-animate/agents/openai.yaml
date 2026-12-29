@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Animate"
+  short_description: "Dựng cảnh Remotion từ một hoặc nhiều ảnh mẫu"
+  default_prompt: "Dùng $image-to-animate để dựng cảnh ngang từ ảnh này với nhân vật, nền và chất liệu bằng code."

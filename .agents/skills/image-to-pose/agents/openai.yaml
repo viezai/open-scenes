@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Pose"
+  short_description: "Chuyển tư thế trong ảnh thành mục tiêu IK cho rig"
+  default_prompt: "Dùng $image-to-pose để lấy tư thế trong ảnh và thử trên rig đang chọn."

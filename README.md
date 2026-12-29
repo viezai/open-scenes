@@ -2,6 +2,30 @@
 
 Remotion + TypeScript + Canvas 2D + WebGL2. Nhân vật, bối cảnh, chuyển động và hiệu ứng in được tạo bằng mã nguồn. Cảnh mẫu chạy 8 giây ở 30 fps, 1920 × 1080. Không cần tải tài nguyên khi phát.
 
+## Tạo nhân vật theo nhóm
+
+Mở [HeroGrid](http://localhost:3000/HeroGrid) sau khi chạy `npm run dev`. Bấm Space để xem cả nhóm đứng, chạy, nhảy và tấn công trong 12 giây. Có thể xem riêng [Haldor](http://localhost:3000/Haldor) hoặc [Veyra](http://localhost:3000/Veyra).
+
+Thêm nhiều nhân vật bằng tên trong một lệnh, ví dụ
+
+```powershell
+npm.cmd run heroes -- "Sơn Đá" Yrsa Eirik
+```
+
+Lệnh này phối các bộ phận có sẵn theo tên và lưu cấu hình vào [presets/heroes.json](presets/heroes.json). Mỗi tên có một ID riêng, ví dụ `Son-Da`. Nếu trùng ID, cả lượt thêm sẽ dừng trước khi ghi file. Để chỉnh mẫu hiện có, sửa JSON rồi chạy `npm.cmd run heroes` không kèm tên. Xóa một mục trong JSON và chạy lại để bỏ nhân vật đó khỏi Studio. Giữ ít nhất một nhân vật trong danh sách.
+
+| Thuộc tính | Giá trị |
+| --- | --- |
+| `id`, `name` | ID bắt đầu bằng chữ Latin, gồm chữ không dấu, số hoặc gạch nối. Tên hiển thị hỗ trợ dấu. |
+| `build` | `Heavy`, `Balanced`, `Agile` |
+| `hair`, `beard` | `Crest`, `Plait`, `Short` và râu bật/tắt bằng `true` hoặc `false` |
+| `skin`, `hairColor` | Mã màu sáu chữ số, ví dụ `#ee5026` |
+| `outfit`, `palette` | Áo lông `Frost` hoặc lông quạ `Raven`. Bảng màu `Glacier`, `Ember`, `Pine` |
+| `weapon` | `Maul` cho đòn bổ búa, `Flock` cho phép gọi đàn quạ |
+| `pace`, `jump` | 14–28 chu kỳ chạy mỗi 12 giây, độ cao nhảy từ 80 đến 160 đơn vị |
+
+Trong Studio, đổi `background` sang `Grid` và bật `showBones` để kiểm tra khớp. Chọn `Transparent` để ghép cảnh. Chọn `action` để lặp riêng một động tác. Mỗi mẫu dùng chung rig trong `src/heroes/motion.ts`. Chi tiết bộ phận và hiệu ứng nằm trong `src/heroes/factory/`. Muốn thêm kiểu vũ khí hoặc trang phục mới ngoài danh sách, cần vẽ bộ phận đó bằng code một lần. File `generated.ts` được tạo lại tự động.
+
 ## Bộ ba nhân vật
 
 Sau khi chạy `npm run dev`, mở [Heroes](http://localhost:3000/Heroes) để so sánh ba nhân vật hoặc xem riêng [Vanguard](http://localhost:3000/Vanguard), [Tempest](http://localhost:3000/Tempest), [Sovereign](http://localhost:3000/Sovereign). Nhấn Space để phát. Mỗi bản thử dài 12 giây ở 30 fps.

@@ -53,14 +53,20 @@ function segment(
     draw();
   });
 }
-export function leg(c: Pen, m: Performance, near: boolean) {
+export function leg(
+  c: Pen,
+  m: Performance,
+  near: boolean,
+  palette = colors[m.hero],
+  thickness?: number,
+) {
   const { hero, rig } = m,
     { leg: l, roll } = near ? rig.near : rig.far;
-  const a = colors[hero],
+  const a = palette,
     p = inkPen(c),
     v = hero === "Vanguard",
     t = hero === "Tempest";
-  const width = v ? 29 : t ? 22 : 24;
+  const width = thickness ?? (v ? 29 : t ? 22 : 24);
   const base = near ? a.base : a.shade,
     edge = near ? a.light : a.base;
   segment(c, l.base, l.joint, width, () => {
@@ -162,14 +168,20 @@ export function torso(c: Pen, m: Performance) {
     }
   });
 }
-export function arm(c: Pen, m: Performance, near: boolean) {
+export function arm(
+  c: Pen,
+  m: Performance,
+  near: boolean,
+  palette = colors[m.hero],
+  thickness?: number,
+) {
   const { hero, rig } = m,
     l = (near ? rig.near : rig.far).arm;
-  const a = colors[hero],
+  const a = palette,
     p = inkPen(c),
     v = hero === "Vanguard",
     t = hero === "Tempest";
-  const w = v ? 24 : t ? 17 : 20;
+  const w = thickness ?? (v ? 24 : t ? 17 : 20);
   segment(c, l.base, l.joint, w, () => {
     p("M-18 -7L22 -6L27 31L18 91L-17 95L-26 48Z", t ? "#b86650" : a.shade, 6);
     p("M-19 24L9 32L-5 49L10 47L-12 80L-22 67Z", t ? "#6a3142" : black);
@@ -199,13 +211,13 @@ export function arm(c: Pen, m: Performance, near: boolean) {
   });
 }
 
-export function hand(c: Pen, tip: Point, open: boolean) {
+export function hand(c: Pen, tip: Point, open: boolean, palm = "#12524c") {
   const p = inkPen(c);
   local(c, tip, 0, () => {
     if (open) {
       p(
         "M-18 1L-24 -16L-17 -20L-7 -7L8 -5L27 -21L31 -15L22 -3L34 -10L36 -3L18 15L-1 17Z",
-        "#12524c",
+        palm,
         4,
       );
       p("M-20 -16L-10 -5L9 0L26 -15L14 4L-7 6ZM20 4L32 -5L19 10L7 13Z", gold);

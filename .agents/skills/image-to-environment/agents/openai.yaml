@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Environment"
+  short_description: "Dựng nền nhiều lớp và parallax từ ảnh tham chiếu"
+  default_prompt: "Dùng $image-to-environment để dựng bối cảnh có chiều sâu từ ảnh này."

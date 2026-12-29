@@ -3,45 +3,12 @@ import { Comic } from "./Composition";
 import { settings } from "./settings";
 import { Cast } from "./heroes/Stage";
 import { castSettings } from "./heroes/motion";
-import { Captain } from "./captain/Captain";
-import { captainSettings } from "./captain/rig";
-import { CaptainSide } from "./captain/CaptainSide";
-import { profileSettings } from "./captain/profileRig";
+import { WorkshopCompositions } from "./heroes/factory/Workshop";
 
 export function RemotionRoot() {
   return (
     <>
-      <Composition
-        id="CaptainSide"
-        component={CaptainSide}
-        schema={profileSettings}
-        width={1920}
-        height={1080}
-        fps={30}
-        durationInFrames={360}
-        defaultProps={{
-          action: "Showcase",
-          background: "Skyline",
-          showBones: false,
-          grain: 0.55,
-        }}
-      />
-      <Composition
-        id="CaptainAmerica"
-        component={Captain}
-        schema={captainSettings}
-        width={1350}
-        height={2520}
-        fps={30}
-        durationInFrames={180}
-        defaultProps={{
-          action: "Salute" as const,
-          framing: "Full" as const,
-          background: "Studio" as const,
-          showBones: false,
-          grain: 0.62,
-        }}
-      />
+      <WorkshopCompositions />
       <Composition
         id="Heroes"
         component={Cast}

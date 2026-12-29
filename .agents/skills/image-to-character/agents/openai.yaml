@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Character"
+  short_description: "Dựng nhân vật từ ảnh bằng Character Factory"
+  default_prompt: "Dùng $image-to-character để dựng nhân vật trong ảnh với rig và chuyển động có sẵn."

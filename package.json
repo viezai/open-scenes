@@ -33,6 +33,7 @@
     "lint": "eslint src && tsc",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "check": "npm run lint && npm test",
+    "heroes": "node --experimental-strip-types scripts/heroes.mjs",
     "print": "node --experimental-strip-types scripts/print.mjs"
   },
   "allowScripts": {

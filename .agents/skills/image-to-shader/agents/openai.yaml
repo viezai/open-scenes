@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image to Shader"
+  short_description: "Đọc màu, nét mực và hiệu ứng in từ ảnh mẫu"
+  default_prompt: "Dùng $image-to-shader để tái hiện chất liệu của ảnh mẫu trong Remotion."

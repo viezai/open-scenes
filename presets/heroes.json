@@ -1,0 +1,30 @@
+[
+  {
+    "id": "Haldor",
+    "name": "Haldor",
+    "build": "Heavy",
+    "hair": "Crest",
+    "beard": true,
+    "outfit": "Frost",
+    "weapon": "Maul",
+    "palette": "Glacier",
+    "hairColor": "#ee5026",
+    "skin": "#ffac73",
+    "pace": 18,
+    "jump": 101
+  },
+  {
+    "id": "Veyra",
+    "name": "Veyra",
+    "build": "Agile",
+    "hair": "Plait",
+    "beard": false,
+    "outfit": "Raven",
+    "weapon": "Flock",
+    "palette": "Ember",
+    "hairColor": "#5c3698",
+    "skin": "#d99078",
+    "pace": 25,
+    "jump": 149
+  }
+]
